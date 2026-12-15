@@ -1,6 +1,7 @@
 import React from "react";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import App from "../App";
 import { getReadingStats, ReadingStats } from "../components/ReadingStats";
 import { books } from "../data/books";
 
@@ -20,5 +21,14 @@ describe("ReadingStats", () => {
     const stats = screen.getByRole("region", { name: /reading stats/i });
     expect(within(stats).getByText("Favorites")).toBeTruthy();
     expect(within(stats).getByLabelText("Favorites: 7")).toBeTruthy();
+  });
+
+  it("counts unread favorites among the books shown after filtering", () => {
+    render(<App />);
+
+    fireEvent.change(screen.getByLabelText("Status"), { target: { value: "unread" } });
+
+    const stats = screen.getByRole("region", { name: /reading stats/i });
+    expect(within(stats).getByLabelText("Favorites: 2")).toBeTruthy();
   });
 });
